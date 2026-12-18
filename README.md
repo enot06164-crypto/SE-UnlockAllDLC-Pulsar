@@ -81,3 +81,90 @@ project. Use at your own risk; circumvention may violate the game's EULA.
 ## License
 
 MIT — see `LICENSE`.
+
+---
+
+# SE UnlockAllDLC (плагин Pulsar) — по-русски
+
+Плагин [Pulsar](https://github.com/SpaceGT/Pulsar) для Space Engineers,
+который делает все Steam DLC (и плоскую кабину Flush Cockpit за newsletter)
+доступными без покупки. Проверено на Space Engineers 1.211.x с Pulsar 2.4.x
+(вариант Interim / .NET 10).
+
+## Что делает
+
+Space Engineers проверяет владение DLC на клиенте в managed-коде. Плагин
+навешивает четыре Harmony-патча (всё по reflection-friendly именам, игровые
+DLL не модифицируются и не распространяются):
+
+1. **`Steamworks.SteamApps.BIsDlcInstalled`** → всегда `true`.
+2. **`VRage.Steam.MySteamService.IsDlcInstalled(uint)`** (внутренний тип,
+   патчится по имени) → всегда `true`.
+3. **Постфикс на `MySessionComponentDLC.UpdateLocalPlayerDLC`** — сессионный
+   компонент собирает сет владений перебором `GetDLCCount()` /
+   `BGetDLCDataByIndex`, который отдаёт только реально купленные DLC.
+   Постфикс добавляет все известные app id DLC (из `Content/Data/Game/DLCs.sbc`)
+   в приватный сет `m_availableDLCs`, который проверяют `HasDLC()` и установка
+   блоков. Он же добавляет твой SteamID в `NewsletterRewardBlockOwners` — это
+   открывает закрытую подпиской на рассылку **Flush Cockpit**
+   (`NewsletterSubscriptionNeeded`) — и best-effort дёргает RPC
+   `RewardNewsletterBlockOwnerSignal`, чтобы удалённый сервер записал тебя
+   туда же.
+4. Выставляет игровой флаг **`MyFakes.FORCE_ENABLE_BANNERS = true`** — когда
+   всё «куплено», промо-баннеры в главном меню помечаются всеми установленными
+   и панель прячется (`NotInstalledCount == 0`). Этот флаг оставляет карусель
+   DLC-баннеров видимой и качающейся как обычно.
+
+Плагин пишет небольшой лог (`unlockdlc.log`) рядом с `plugin.dll`, чтобы можно
+было проверить применение патчей и постфикса за сессию.
+
+## Сборка
+
+Нужен .NET 10 SDK. Укажи `SEBin64` — папку `Bin64` игры, и `PulsarDir` —
+свою папку Pulsar (для `0Harmony.dll`):
+
+```bash
+dotnet build -c Release \
+  -p:SEBin64="/path/to/SteamLibrary/steamapps/common/SpaceEngineers/Bin64" \
+  -p:PulsarDir="$HOME/pulsar/pulsar-v2.4.3-linux-x64"
+```
+
+Результат: `bin/Release/plugin.dll`.
+
+## Установка
+
+1. Скопируй `plugin.dll` в папку **локальных плагинов** Pulsar, например
+   `<Pulsar>/Legacy/Local/UnlockAllDLC/plugin.dll` (Pulsar автоматически
+   находит `<folder>/plugin.dll` внутри `Legacy/Local`).
+2. Включи его в профиле Pulsar: добавь `UnlockAllDLC.dll` в секцию `<Local>`
+   файла `Legacy/Profiles/Current.xml` (или включи через менеджер плагинов
+   внутри игры).
+3. Запусти игру через Pulsar как обычно.
+
+Проверь `Legacy/Local/UnlockAllDLC/unlockdlc.log`:
+
+```
+Init called
+patched SteamApps.BIsDlcInstalled
+patched MySteamService.IsDlcInstalled
+patched MySessionComponentDLC.UpdateLocalPlayerDLC
+MyFakes.FORCE_ENABLE_BANNERS = true (DLC promo banners stay visible)
+Init done
+postfix: added N DLC ids, set size now 24
+postfix: added self (<your steamid>) to NewsletterRewardBlockOwners
+```
+
+## Удаление
+
+Удали папку `Legacy/Local/UnlockAllDLC` и запись `UnlockAllDLC.dll` из списка
+`<Local>` своего профиля.
+
+## Дисклеймер
+
+Для образовательных/исследовательских целей. Нужна лицензионная копия
+Space Engineers. Не аффилирован с Keen Software House и проектом Pulsar.
+Используй на свой риск: обход может нарушать EULA игры.
+
+## Лицензия
+
+MIT — см. `LICENSE`.
