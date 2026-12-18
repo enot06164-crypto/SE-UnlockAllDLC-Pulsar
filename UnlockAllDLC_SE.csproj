@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Build:
+      dotnet build -c Release -p:SEBin64="<path to SpaceEngineers/Bin64>" -p:PulsarDir="<path to Pulsar folder>"
+    Example (Linux):
+      dotnet build -c Release \
+        -p:SEBin64="/mnt/hdd/SteamLibrary/steamapps/common/SpaceEngineers/Bin64" \
+        -p:PulsarDir="$HOME/pulsar/pulsar-v2.4.3-linux-x64"
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Pulsar discovers local prebuilt plugins as <folder>/plugin.dll -->
+    <AssemblyName>plugin</AssemblyName>
+    <RootNamespace>UnlockAllDLCSE</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <SEBin64 Condition="'$(SEBin64)'==''">$(SE_BIN64)</SEBin64>
+    <PulsarDir Condition="'$(PulsarDir)'==''">$(PULSAR_DIR)</PulsarDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="VRage">
+      <HintPath>$(SEBin64)/VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Steamworks.NET">
+      <HintPath>$(SEBin64)/Steamworks.NET.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 0Harmony.dll ships with Pulsar (Libraries/Interim); it is provided at runtime. -->
+    <Reference Include="0Harmony">
+      <HintPath>$(PulsarDir)/Libraries/Interim/0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>
