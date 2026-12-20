@@ -31,6 +31,12 @@ are modified or redistributed):
 The plugin writes a small log (`unlockdlc.log`) next to `plugin.dll` so you
 can verify the patches and the per-session postfix application.
 
+## Prebuilt DLL
+
+A ready-made `plugin.dll` is attached to the
+[latest release](https://github.com/enot06164-crypto/SE-UnlockAllDLC-Pulsar/releases/latest)
+— download it and skip to [Install](#install) if you don't want to build.
+
 ## Build
 
 Requires the .NET 10 SDK. Point `SEBin64` at the game's `Bin64` folder and
@@ -117,6 +123,12 @@ DLL не модифицируются и не распространяются):
 
 Плагин пишет небольшой лог (`unlockdlc.log`) рядом с `plugin.dll`, чтобы можно
 было проверить применение патчей и постфикса за сессию.
+
+## Готовый DLL
+
+Готовый `plugin.dll` прикреплён к
+[последнему релизу](https://github.com/enot06164-crypto/SE-UnlockAllDLC-Pulsar/releases/latest)
+— скачай его и переходи сразу к «Установка», если не хочешь собирать.
 
 ## Сборка
 
